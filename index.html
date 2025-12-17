@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ben Ja Min Shop - ระบบจัดการสลิป</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #0056b3;
+            --accent-color: #00a8ff;
+            --bg-gradient: linear-gradient(135deg, #f0f2f5 0%, #d9e7ff 100%);
+            --card-bg: #ffffff;
+            --text-dark: #1a1a1a;
+            --text-grey: #666;
+            --success-green: #28a745;
+            --radius: 16px;
+        }
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 850px;
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 86, 179, 0.1);
+            border-top: 6px solid var(--primary-color);
+        }
+
+        /* --- Header --- */
+        .header-section {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 36px;
+            font-weight: 800;
+            margin: 0;
+            background: -webkit-linear-gradient(45deg, #004e92, #00a8ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+        }
+
+        .subtitle { color: var(--text-grey); margin-top: 5px; }
+
+        /* --- Dashboard Summary --- */
+        .summary-box {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            flex: 1;
+            padding: 20px;
+            border-radius: var(--radius);
+            color: white;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .bg-blue { background: linear-gradient(135deg, #0061ff 0%, #60efff 100%); }
+        .bg-dark { background: linear-gradient(135deg, #434343 0%, #000000 100%); }
+
+        .stat-label { font-size: 14px; opacity: 0.9; font-weight: 300; }
+        .stat-value { font-size: 32px; font-weight: 600; margin-top: 5px; }
+        .stat-unit { font-size: 14px; font-weight: 300; }
+
+        /* --- Monthly Period Summary --- */
+        .period-section {
+            background: #f1f8ff;
+            border: 1px dashed #bdddfd;
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .period-header {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .period-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .period-card { background: white; padding: 15px; border-radius: 12px; text-align: center; border: 1px solid #e1e8f0; }
+        .period-title { font-size: 14px; color: #666; font-weight: 600; margin-bottom: 5px; }
+        .period-date { font-size: 12px; color: #999; margin-bottom: 10px; display: block; }
+        .period-amount { font-size: 24px; font-weight: 700; color: var(--primary-color); }
+
+        /* --- Input Form --- */
+        .form-panel {
+            background: #f8f9fa;
+            border-radius: var(--radius);
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid #e9ecef;
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            align-items: end;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--primary-color);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ced4da;
+            border-radius: 10px;
+            font-family: 'Kanit', sans-serif;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+
+        .btn-save {
+            background: var(--success-green);
+            color: white;
+            border: none;
+            padding: 12px;
+            width: 100%;
+            border-radius: 10px;
+            font-family: 'Kanit', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-save:hover { background: #218838; transform: translateY(-2px); }
+
+        /* --- Gallery & Actions --- */
+        .filter-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .slip-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .slip-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+            border: 1px solid #eee;
+            transition: 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+        .slip-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        
+        .slip-img { width: 100%; height: 220px; object-fit: cover; border-bottom: 1px solid #f0f0f0; cursor: pointer; }
+        
+        .card-body { padding: 15px; flex-grow: 1; }
+        .price-text { font-size: 24px; font-weight: 700; color: var(--primary-color); display: block; margin-bottom: 8px; }
+        .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .badge-30 { background: #e3f2fd; color: #007bff; }
+        .badge-60 { background: #fff3cd; color: #856404; }
+
+        /* Action Buttons */
+        .action-row {
+            display: flex;
+            border-top: 1px solid #eee;
+        }
+        .btn-action {
+            flex: 1;
+            border: none;
+            padding: 10px;
+            font-family: 'Kanit', sans-serif;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-edit { background: #fff; color: #f0ad4e; font-weight: 600; }
+        .btn-edit:hover { background: #fff8e1; }
+        
+        .btn-delete { background: #fff; color: #dc3545; font-weight: 600; border-left: 1px solid #eee; }
+        .btn-delete:hover { background: #fff5f5; }
+
+        .empty-state { grid-column: 1 / -1; text-align: center; padding: 50px; background: #f8f9fa; border-radius: 12px; color: #aaa; }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-section">
+        <h1>BEN JA MIN SHOP</h1>
+        <div class="subtitle">ระบบบันทึกสลิป รับประมูล ID eFootball Mobile</div>
+    </div>
+
+    <div class="summary-box">
+        <div class="stat-card bg-blue">
+            <div class="stat-label">ยอดเงินรวมวันนี้</div>
+            <div class="stat-value" id="totalAmountDisplay">0.00</div>
+            <div class="stat-unit">บาท</div>
+        </div>
+        <div class="stat-card bg-dark">
+            <div class="stat-label">จำนวนสลิปวันนี้</div>
+            <div class="stat-value" id="totalCountDisplay">0</div>
+            <div class="stat-unit">รายการ</div>
+        </div>
+    </div>
+
+    <div class="period-section">
+        <div class="period-header">📊 สรุปยอดรายเดือน: <span id="periodMonthDisplay">...</span></div>
+        <div class="period-grid">
+            <div class="period-card">
+                <div class="period-title">ช่วงต้นเดือน</div>
+                <span class="period-date">(วันที่ 1 - 14)</span>
+                <div class="period-amount" id="period1Total">0.00</div>
+            </div>
+            <div class="period-card">
+                <div class="period-title">ช่วงปลายเดือน</div>
+                <span class="period-date">(วันที่ 15 - 31)</span>
+                <div class="period-amount" id="period2Total">0.00</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-panel">
+        <div class="input-grid">
+            <div class="form-group">
+                <label>📅 วันที่โอน</label>
+                <input type="date" id="inputDate" class="form-control">
+            </div>
+            <div class="form-group">
+                <label>⏱️ ประเภท</label>
+                <select id="inputType" class="form-control">
+                    <option value="30">ประมูล 30 นาที</option>
+                    <option value="60">ประมูล 60 นาที</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>💰 ยอดเงิน (บาท)</label>
+                <input type="number" id="inputAmount" class="form-control" placeholder="0.00">
+            </div>
+            <div class="form-group">
+                <label>🖼️ รูปสลิป</label>
+                <input type="file" id="inputFile" class="form-control" accept="image/*">
+            </div>
+            <div class="form-group">
+                <label>&nbsp;</label>
+                <button onclick="saveSlip()" class="btn-save">+ บันทึกข้อมูล</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="filter-section">
+        <h3>รายการย้อนหลัง: <span id="displayDateText" style="color:var(--primary-color)">...</span></h3>
+        <div>
+            เลือกดูวันที่: 
+            <input type="date" id="filterDate" class="form-control" style="width: auto; padding: 5px 10px;" onchange="loadSlips()">
+        </div>
+    </div>
+
+    <div class="slip-grid" id="gallery"></div>
+</div>
+
+<script>
+    /* --- Logic --- */
+    
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('inputDate').value = today;
+    document.getElementById('filterDate').value = today;
+
+    function formatMoney(amount) {
+        return parseFloat(amount).toLocaleString('th-TH', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    }
+
+    // --- บันทึกข้อมูล ---
+    function saveSlip() {
+        const date = document.getElementById('inputDate').value;
+        const type = document.getElementById('inputType').value;
+        const amount = document.getElementById('inputAmount').value;
+        const fileInput = document.getElementById('inputFile');
+        
+        if (!date || !amount || fileInput.files.length === 0) {
+            alert("กรุณากรอกข้อมูลให้ครบถ้วน");
+            return;
+        }
+
+        const file = fileInput.files[0];
+        const reader = new FileReader();
+
+        reader.onload = function(e) {
+            const imageBase64 = e.target.result;
+            const newSlip = {
+                id: Date.now(), // ใช้ ID เป็นตัวอ้างอิงตอนลบ/แก้ไข
+                type: type,
+                amount: parseFloat(amount),
+                image: imageBase64,
+                timestamp: new Date().toLocaleTimeString('th-TH', {hour: '2-digit', minute:'2-digit'})
+            };
+
+            let allData = JSON.parse(localStorage.getItem('slipData_benjamin')) || {};
+            if (!allData[date]) allData[date] = [];
+            allData[date].push(newSlip);
+
+            try {
+                localStorage.setItem('slipData_benjamin', JSON.stringify(allData));
+                document.getElementById('inputAmount').value = "";
+                fileInput.value = ""; 
+                document.getElementById('filterDate').value = date;
+                loadSlips();
+            } catch (error) {
+                alert("Storage Full!");
+            }
+        };
+        reader.readAsDataURL(file);
+    }
+
+    // --- ลบรายการ ---
+    function deleteSlip(id) {
+        if(!confirm("ยืนยันที่จะลบรายการนี้?")) return;
+
+        const date = document.getElementById('filterDate').value;
+        let allData = JSON.parse(localStorage.getItem('slipData_benjamin')) || {};
+        
+        if (allData[date]) {
+            // กรองเอาเฉพาะอันที่ ID ไม่ตรงกับที่เลือก (คือเอาอันที่เหลือเก็บไว้)
+            allData[date] = allData[date].filter(slip => slip.id !== id);
+            
+            // บันทึกกลับ
+            localStorage.setItem('slipData_benjamin', JSON.stringify(allData));
+            loadSlips(); // โหลดหน้าใหม่
+        }
+    }
+
+    // --- แก้ไขรายการ ---
+    function editSlip(id) {
+        const date = document.getElementById('filterDate').value;
+        let allData = JSON.parse(localStorage.getItem('slipData_benjamin')) || {};
+        let slips = allData[date];
+        
+        // หาตำแหน่งของสลิปที่จะแก้
+        let targetIndex = slips.findIndex(s => s.id === id);
+
+        if (targetIndex !== -1) {
+            let slip = slips[targetIndex];
+            
+            // ถามค่าใหม่ (แสดงค่าเดิมในกล่องด้วย)
+            let newAmount = prompt("แก้ไขยอดเงิน:", slip.amount);
+            if (newAmount === null) return; // กดยกเลิก
+
+            let newType = prompt("แก้ไขประเภท (กรอก 30 หรือ 60):", slip.type);
+            if (newType === null) return; // กดยกเลิก
+
+            if (newType !== "30" && newType !== "60") {
+                alert("กรุณากรอกประเภทเป็น 30 หรือ 60 เท่านั้น");
+                return;
+            }
+
+            // อัปเดตข้อมูล
+            slip.amount = parseFloat(newAmount);
+            slip.type = newType;
+            
+            // บันทึกกลับ
+            allData[date][targetIndex] = slip;
+            localStorage.setItem('slipData_benjamin', JSON.stringify(allData));
+            loadSlips();
+        }
+    }
+
+    // --- โหลดข้อมูล ---
+    function loadSlips() {
+        const filterDateStr = document.getElementById('filterDate').value;
+        const filterDateObj = new Date(filterDateStr);
+
+        const displayDate = filterDateObj.toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' });
+        document.getElementById('displayDateText').innerText = displayDate;
+        
+        const gallery = document.getElementById('gallery');
+        gallery.innerHTML = ""; 
+
+        const allData = JSON.parse(localStorage.getItem('slipData_benjamin')) || {};
+        const dailySlips = allData[filterDateStr] || [];
+
+        let dailyTotal = 0;
+        dailySlips.forEach(slip => { dailyTotal += (slip.amount || 0); });
+        document.getElementById('totalAmountDisplay').innerText = formatMoney(dailyTotal);
+        document.getElementById('totalCountDisplay').innerText = dailySlips.length;
+
+        calculatePeriods(allData, filterDateObj);
+        cleanOldData(allData);
+
+        if (dailySlips.length === 0) {
+            gallery.innerHTML = `<div class="empty-state">ไม่มีรายการในวันที่ ${displayDate}</div>`;
+            return;
+        }
+
+        // เรียงใหม่ไปเก่า
+        dailySlips.slice().reverse().forEach(slip => {
+            const typeLabel = slip.type === "30" ? "30 นาที" : "60 นาที";
+            const badgeClass = slip.type === "30" ? "badge-30" : "badge-60";
+
+            const card = `
+                <div class="slip-card">
+                    <img src="${slip.image}" class="slip-img" onclick="window.open('${slip.image}')">
+                    <div class="card-body">
+                        <span class="price-text">฿ ${formatMoney(slip.amount)}</span>
+                        <div>
+                            <span class="badge ${badgeClass}">${typeLabel}</span>
+                            <span style="float:right; color:#999; font-size:12px;">🕒 ${slip.timestamp}</span>
+                        </div>
+                    </div>
+                    <div class="action-row">
+                        <button class="btn-action btn-edit" onclick="editSlip(${slip.id})">✏️ แก้ไข</button>
+                        <button class="btn-action btn-delete" onclick="deleteSlip(${slip.id})">🗑️ ลบ</button>
+                    </div>
+                </div>
+            `;
+            gallery.innerHTML += card;
+        });
+    }
+
+    function calculatePeriods(allData, selectedDateObj) {
+        const targetMonth = selectedDateObj.getMonth();
+        const targetYear = selectedDateObj.getFullYear();
+        let period1 = 0; 
+        let period2 = 0; 
+
+        const monthName = selectedDateObj.toLocaleDateString('th-TH', { month: 'long', year: 'numeric' });
+        document.getElementById('periodMonthDisplay').innerText = monthName;
+
+        for (const [dateStr, slips] of Object.entries(allData)) {
+            const currentDataDate = new Date(dateStr);
+            if (currentDataDate.getMonth() === targetMonth && currentDataDate.getFullYear() === targetYear) {
+                const day = currentDataDate.getDate();
+                const dailySum = slips.reduce((sum, s) => sum + (s.amount || 0), 0);
+                if (day <= 14) period1 += dailySum;
+                else period2 += dailySum;
+            }
+        }
+        document.getElementById('period1Total').innerText = formatMoney(period1);
+        document.getElementById('period2Total').innerText = formatMoney(period2);
+    }
+
+    function cleanOldData(allData) {
+        const todayDate = new Date();
+        let isChanged = false;
+        for (const dateStr in allData) {
+            const recordDate = new Date(dateStr);
+            const diffTime = Math.abs(todayDate - recordDate);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
+            if (diffDays > 60) { 
+                delete allData[dateStr];
+                isChanged = true;
+            }
+        }
+        if (isChanged) localStorage.setItem('slipData_benjamin', JSON.stringify(allData));
+    }
+
+    loadSlips();
+</script>
+
+</body>
+</html>
+
